@@ -55,7 +55,7 @@ var t=0;
 var opa=0;
 
 
-init();
+
 
 function init() {
 
@@ -63,7 +63,7 @@ function init() {
 	renderer.setPixelRatio( window.devicePixelRatio );
 	renderer.setSize( window.innerWidth, window.innerHeight );
 	renderer.setClearColor( 0x003366,1,0 );
-	renderer.setAnimationLoop( animate );
+	//renderer.setAnimationLoop( animate );
 	document.body.appendChild( renderer.domElement );
 
 	scene = new THREE.Scene();
@@ -160,7 +160,7 @@ function init() {
 	s[18].position.set(0,-40,0);
 
 	for(let r=1;r<16;r++){
-		s[r].material=new THREE.MeshStandardMaterial({color:getRandomColor(),transparent:true});
+		s[r].material=new THREE.MeshStandardMaterial({color:getRandomColor(),transparent:true,opacity:0.1});
 	}
 
 	window.addEventListener( 'resize', onWindowResize );
@@ -175,19 +175,40 @@ function onWindowResize() {
 }
 
 function animate() {
+	requestAnimationFrame(animate);
 	controls.update();
+
 	t++;
-	if (t<100){opa=opa+1/50;for(let r=1;r<16;r++){s[r].material.opacity=opa;}}
-	if (t==100){
-		for(let r=1;r<16;r++){
-			s[r].material=new THREE.MeshStandardMaterial({color:getRandomColor(),transparent:true});
+
+
+	if (t < 100) {
+		opa = Math.min(1, opa + 1 / 50); // Clamp max at 1.0
+		for (let r = 1; r < 16; r++) {
+			s[r].material.opacity = opa;
+		}
+	} else if (t > 100 && t < 120) {
+		for (let r = 1; r < 16; r++) {
+			// Reuse existing material instead of creating a new one
+			s[r].material.color.set(getRandomColor());
+		}
+	} else if (t > 140 && t <= 240) {
+		opa = Math.max(0.1, opa - 1 / 50); // Clamp min at 0.1
+		for (let r = 1; r < 16; r++) {
+			s[r].material.opacity = opa;
+		}
+	} else if (t > 245) {
+		t = 0;
+		opa = 0.1; // Reset the opa variable for the next cycle
+		for (let r = 1; r < 16; r++) {
+			s[r].material.opacity = opa;
 		}
 	}
-	if (t>100){opa=opa-1/50;for(let r=1;r<16;r++){s[r].material.opacity=opa;}}
-	if(t>200){t=0;}
 
-	renderer.render( scene, camera );
+	renderer.render(scene, camera);
 }
+
+init();
+animate();
 
 </script>
 </body>
