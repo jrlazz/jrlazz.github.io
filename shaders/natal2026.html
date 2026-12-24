@@ -50,6 +50,7 @@ const y=40.053;
 var geo,mat;
 var s=[];
 const baseMat=new THREE.MeshStandardMaterial({color:'#000',metalness:0,roughness:0.2,transparent:true,opacity:1});
+const getRandomColor = () => new THREE.Color(Math.random() * 0xffffff);
 var t=0;
 var opa=0;
 
@@ -74,7 +75,7 @@ function init() {
 
 	const ambient = new THREE.AmbientLight( 0xffffff, 2 );
 	scene.add( ambient );
-	const point = new THREE.PointLight( 0xffffff, 5000);
+	const point = new THREE.PointLight( 0xffffff, 10000);
 	point.position.set(0,100,30);
 	scene.add(point);
 
@@ -158,6 +159,10 @@ function init() {
 	scene.add(s[18]);
 	s[18].position.set(0,-40,0);
 
+	for(let r=1;r<16;r++){
+		s[r].material=new THREE.MeshStandardMaterial({color:getRandomColor(),transparent:true});
+	}
+
 	window.addEventListener( 'resize', onWindowResize );
 	onWindowResize();
 
@@ -173,6 +178,11 @@ function animate() {
 	controls.update();
 	t++;
 	if (t<100){opa=opa+1/50;for(let r=1;r<16;r++){s[r].material.opacity=opa;}}
+	if (t==100){
+		for(let r=1;r<16;r++){
+			s[r].material=new THREE.MeshStandardMaterial({color:getRandomColor(),transparent:true});
+		}
+	}
 	if (t>100){opa=opa-1/50;for(let r=1;r<16;r++){s[r].material.opacity=opa;}}
 	if(t>200){t=0;}
 
